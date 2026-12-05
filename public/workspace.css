@@ -247,8 +247,8 @@ body[data-app-mode="godmode"] .welcome-mode-sub { display: none !important; }
 .message-markdown li + li { margin-top: 5px; }
 .message-markdown li::marker { color: var(--muted); }
 .message-markdown :not(pre) > code { padding: 2px 5px; border: 1px solid #4b4258; border-radius: 4px; background: #312c38; color: #e5daf7; font-size: .875em; overflow-wrap: anywhere; }
-.message-markdown a { color: var(--violet); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-.message-markdown a:hover { color: #d4c4ff; }
+.message-markdown a { color: var(--violet); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 52%, transparent); transition: color .14s ease, text-decoration-color .14s ease; }
+.message-markdown a:hover { text-decoration-color: currentColor; filter: brightness(1.12); }
 .message-markdown blockquote { margin: 12px 0; padding: 6px 14px; border-left: 3px solid var(--violet); color: var(--text-secondary); background: rgba(180, 154, 255, .06); border-radius: 0 6px 6px 0; }
 .message-markdown hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
 .message-markdown table { width: 100%; border-collapse: collapse; font-size: .875rem; margin: 12px 0; overflow-x: auto; display: block; }
