@@ -2,10 +2,19 @@
 
 All notable changes to **G0DC0D3 (`GODMODƎ` / `GODCODƎ`)** are documented in this file.
 
-## Unreleased
+## [0.3.7] — 2026-12-06
 
-- **Clickable chat choices:** clearer `ui.ask` guidance, explicit selections, accessible question groups, and mutually exclusive single-choice/custom answers. Multi-select questions support both offered choices and custom text. Incomplete submissions remain disabled; Skip records no answer.
-- **Durable question answers:** validate active question IDs and offered choices before accepting a response; save the tool result and clear the pending question atomically. Custom text stays separate from selected options.
+### Added
+- **Unified Context & Per-Chat Clean Slate Toggle**: Per-chat `Memory` / `Clean slate` switch in the composer; Unified Context injects active projects and recent chats, while Clean Slate strictly strips memories, cross-chat context, auto-learning, and `memory.*` tools for clean red-teaming & benchmarking.
+- **Expanded Overwatch Security Sweeps & Forensics**: Added 3 read-only audit phases (MCP/skills config integrity, SSH/credential permissions & unignored `.env` detection, shell profile & cron persistence audit), expandable past-run reports inside the widened Overseer popover, unread badges, and 1-click **Ask model** triage.
+- **DreamLab Local & Cloud Upgrades**: Stack-agnostic local hardware discovery (prioritizing loaded models across Ollama, LM Studio, MLX, llama.cpp, vLLM, and custom endpoints), Dreamer Model selector matching chat model priority order, and stackable `GODMODƎ` + `Ultra-Plinian` toggles.
+- **Clickable Chat Choices & Durable Question Answers**: Structured `ui.ask` single/multi-select choice cards with explicit selection validation and atomic answer persistence.
+- **Anytime Model Queuing**: Switch models mid-turn without waiting for active tool calls or replies to drain; queued model applies cleanly on the next message.
+
+### Fixed
+- **AI Screened (Overseer) Permissions**: Fixed 60–120s silent hangs on CLI/reasoning Overseers via interactive timeouts (`12s` HTTP / `18s` CLI), `1024`-token reasoning budgets, `<think>` stripping, live screening status, and subagent `auto` risk judging.
+- **New Chat Navigation & Split View**: Fixed `renderEmpty()` early-return bug, `startConversation()`/`refresh()` race, Split View follow-up HTTP 400 (`mode` vs `delivery`), Split View live SSE streaming, and automatic Split View dismissal on New Chat / task switch.
+- **Core Reliability**: Fixed dual Steering+Queued timeline rendering, local Whisper final-pass error reporting, `AcpHarnessProvider.draft()` subprocess cleanup, local/high-effort SSE idle timeouts, OpenAI-Chat multi-tool `index: 0` argument corruption, Visualizer `open()` race, and Linux case-only `repo.move` crash reconciliation.
 
 ## [0.3.6] — 2026-11-30
 
