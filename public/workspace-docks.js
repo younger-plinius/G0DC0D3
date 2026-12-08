@@ -317,43 +317,66 @@ async function openLivePreview({ taskId, entry, html, files, title, artifactKey,
     const mediaKind = session.mediaKind || 'html';
     const isPdf = mediaKind === 'pdf';
     const isImage = mediaKind === 'image';
+    const isMarkdown = mediaKind === 'markdown';
+    const isSvg = mediaKind === 'svg' || /\.svg$/i.test(session.entry || label || '');
     const isDocument = !isPdf && !isImage;
-    const bundleBadge = fileCount > 1 ? `<span class="meta-chip neutral">${fileCount} files</span>` : '';
-    const kindBadge = isPdf ? '<span class="meta-chip neutral">PDF</span>' : (mediaKind === 'markdown' ? '<span class="meta-chip neutral">MD</span>' : '');
+    const isHtml = isDocument && !isMarkdown && !isSvg;
+    const bundleBadge = fileCount > 1 ? `<span class="artifact-kind-chip">${fileCount} files</span>` : '';
+    const kindLabel = isPdf ? 'PDF' : isImage ? 'IMG' : isMarkdown ? 'MD' : isSvg ? 'SVG' : 'HTML';
+    const kindBadge = `<span class="artifact-kind-chip">${kindLabel}</span>`;
     const iframeTag = isPdf
       ? `<iframe class="artifact-iframe artifact-pdf-frame" title="PDF preview of ${escapeHTML(label)}" src="${escapeHTML(session.url)}"></iframe>`
       : `<iframe class="artifact-iframe" sandbox="allow-scripts allow-pointer-lock" title="Live preview of ${escapeHTML(label)}" src="${escapeHTML(session.url)}"></iframe>`;
     dock.innerHTML = `
-      <header class="artifact-toolbar">
-        <div class="artifact-title-group" title="${escapeHTML(session.entry)}">
+      <header class="artifact-toolbar artifact-header">
+        <div class="artifact-title-group" title="${escapeHTML(session.entry || label)}">
           <span class="live-browser-dot" aria-hidden="true"></span>
           <code>${escapeHTML(label)}</code>
           ${kindBadge}
           ${bundleBadge}
         </div>
-        ${isDocument ? `
-        <div class="artifact-mode-switch" role="group" aria-label="View mode">
-          <button type="button" class="artifact-mode-btn active" data-artifact-mode="preview" aria-pressed="true">Preview</button>
-          <button type="button" class="artifact-mode-btn" data-artifact-mode="code" aria-pressed="false">Code</button>
+        <div class="artifact-header-right">
+          ${isDocument ? `
+          <div class="artifact-mode-switch" role="group" aria-label="View mode">
+            <button type="button" class="artifact-mode-btn active" data-artifact-mode="preview" aria-pressed="true">Preview</button>
+            <button type="button" class="artifact-mode-btn" data-artifact-mode="code" aria-pressed="false">Code</button>
+          </div>` : `
+          <button type="button" class="icon-button artifact-icon-btn" data-preview-reload title="Reload preview" aria-label="Reload preview">↻</button>
+          <button type="button" class="button button-quiet artifact-quiet-btn" data-preview-download title="Download file">↓ Save</button>`}
+          <span class="artifact-header-sep" aria-hidden="true"></span>
+          <button type="button" class="icon-button artifact-icon-btn" data-preview-fullscreen aria-pressed="false" aria-label="Toggle fullscreen" title="Toggle fullscreen (Esc exits)">⛶</button>
+          <button type="button" class="icon-button artifact-close-btn" data-preview-close aria-label="Close live preview" title="Close preview">×</button>
         </div>
+      </header>
+      ${isDocument ? `
+      <div class="artifact-subbar" role="toolbar" aria-label="Preview controls">
+        ${isHtml ? `
         <div class="live-browser-viewports" role="group" aria-label="Viewport size">
           <button type="button" class="live-vp-btn${artifactDockState.viewport === 'desktop' ? ' active' : ''}" data-preview-vp="desktop" aria-pressed="${artifactDockState.viewport === 'desktop'}" title="Desktop (100%)">Desktop</button>
           <button type="button" class="live-vp-btn${artifactDockState.viewport === 'tablet' ? ' active' : ''}" data-preview-vp="tablet" aria-pressed="${artifactDockState.viewport === 'tablet'}" title="Tablet (768px)">Tablet</button>
           <button type="button" class="live-vp-btn${artifactDockState.viewport === 'mobile' ? ' active' : ''}" data-preview-vp="mobile" aria-pressed="${artifactDockState.viewport === 'mobile'}" title="Mobile (390px)">Mobile</button>
-        </div>` : ''}
-        <div class="live-browser-actions">
-          ${isDocument ? `<button type="button" class="button button-quiet live-browser-btn" data-preview-qa title="Run automated Chromium QA check on Desktop &amp; Mobile viewports (console errors, overflow, broken images, a11y)">✦ Auto-QA</button>` : ''}
-          ${isDocument ? `<button type="button" class="button button-quiet live-browser-btn" data-preview-inspect aria-pressed="false" title="Click any element in the preview to reference it in chat">⌖ Inspect</button>` : ''}
-          <button type="button" class="button button-quiet live-browser-btn" data-preview-reload title="Reload preview">↻</button>
-          ${isDocument ? `<button type="button" class="button button-quiet live-browser-btn" data-preview-export="pdf" title="Export rendered PDF via headless Chromium">↓ PDF</button>` : ''}
-          ${isDocument ? `<button type="button" class="button button-quiet live-browser-btn" data-preview-export="png" title="Export full-page PNG screenshot">↓ PNG</button>` : ''}
+        </div>` : `<span class="artifact-subbar-hint">${isMarkdown ? 'Rendered Markdown' : 'Vector Graphic'}</span>`}
+        <div class="artifact-subbar-actions">
+          ${isHtml ? `
+          <button type="button" class="button button-quiet live-browser-btn" data-preview-inspect aria-pressed="false" title="Click any element in the preview to reference it in chat">⌖ Inspect</button>
+          <button type="button" class="button button-quiet live-browser-btn" data-preview-qa title="Run automated Chromium QA check on Desktop &amp; Mobile viewports">✦ QA</button>
+          <button type="button" class="button button-quiet live-browser-btn" data-preview-console aria-expanded="false">Console · <span class="live-console-count">0</span></button>
+          <button type="button" class="icon-button artifact-icon-btn" data-preview-reload title="Reload preview" aria-label="Reload preview">↻</button>
+          <details class="artifact-export-menu">
+            <summary class="button button-quiet live-browser-btn">Export <span aria-hidden="true">⌄</span></summary>
+            <div class="artifact-export-popover" role="menu">
+              <button type="button" class="artifact-export-item" data-preview-download role="menuitem">↓ Save file</button>
+              <button type="button" class="artifact-export-item" data-preview-export="pdf" role="menuitem">↓ Export PDF</button>
+              <button type="button" class="artifact-export-item" data-preview-export="png" role="menuitem">↓ Export PNG</button>
+            </div>
+          </details>` : `
+          <button type="button" class="icon-button artifact-icon-btn" data-preview-reload title="Reload preview" aria-label="Reload preview">↻</button>
           <button type="button" class="button button-quiet live-browser-btn" data-preview-download title="Download file">↓ Save</button>
-          ${isDocument ? `<button type="button" class="button button-quiet live-browser-btn" data-preview-console aria-expanded="false">Console · <span class="live-console-count">0</span></button>` : ''}
-          <button type="button" class="button button-quiet live-browser-btn" data-preview-fullscreen aria-pressed="false" title="Toggle fullscreen (Esc exits)">⛶ Fullscreen</button>
-          <button type="button" class="icon-button" data-preview-close aria-label="Close live preview">×</button>
+          <button type="button" class="button button-quiet live-browser-btn" data-preview-export="pdf" title="Export rendered PDF">↓ PDF</button>
+          <button type="button" class="button button-quiet live-browser-btn" data-preview-export="png" title="Export PNG screenshot">↓ PNG</button>`}
         </div>
-      </header>
-      <div class="artifact-stage vp-${isDocument ? escapeHTML(artifactDockState.viewport) : 'desktop'}">
+      </div>` : ''}
+      <div class="artifact-stage vp-${isHtml ? escapeHTML(artifactDockState.viewport) : 'desktop'}">
         ${iframeTag}
       </div>
       <div class="artifact-code-view hidden" role="region" aria-label="Artifact source code"></div>
@@ -412,7 +435,8 @@ async function openLivePreview({ taskId, entry, html, files, title, artifactKey,
       dock.classList.toggle('is-fullscreen', artifactDockState.fullscreen);
       if (fullscreenBtn) {
         fullscreenBtn.setAttribute('aria-pressed', String(artifactDockState.fullscreen));
-        fullscreenBtn.textContent = artifactDockState.fullscreen ? '✕ Exit full' : '⛶ Fullscreen';
+        fullscreenBtn.textContent = artifactDockState.fullscreen ? '⤢' : '⛶';
+        fullscreenBtn.title = artifactDockState.fullscreen ? 'Exit fullscreen (Esc)' : 'Toggle fullscreen (Esc exits)';
       }
     };
 
@@ -478,6 +502,10 @@ async function openLivePreview({ taskId, entry, html, files, title, artifactKey,
     window.addEventListener('keydown', onKey);
 
     dock.onclick = event => {
+      const exportMenu = dock.querySelector('.artifact-export-menu');
+      if (exportMenu?.open && (!event.target.closest('.artifact-export-menu') || event.target.closest('.artifact-export-item'))) {
+        exportMenu.open = false;
+      }
       if (event.target.closest('[data-preview-close]')) { closeArtifactDock({ recordDismiss: true }); return; }
       const qaBtn = event.target.closest('[data-preview-qa]');
       if (qaBtn) {
@@ -825,18 +853,19 @@ function openAgentBrowserDock(view) {
     errCount ? `${errCount} ${errCount === 1 ? 'issue' : 'issues'}` : '',
   ].filter(Boolean).join(' · ');
   dock.innerHTML = `
-    <header class="artifact-toolbar">
+    <header class="artifact-toolbar artifact-header">
       <div class="artifact-title-group">
         <span class="live-browser-dot" aria-hidden="true"></span>
-        <span class="agent-browser-badge">Agent Browser</span>
+        <span class="artifact-kind-chip">Browser</span>
         <code title="${escapeHTML(view.url)}">${escapeHTML(view.url || view.title)}</code>
         ${metaBits ? `<span class="agent-browser-meta">${escapeHTML(metaBits)}</span>` : ''}
       </div>
-      <div class="live-browser-actions">
-        ${view.url ? `<button type="button" class="button button-quiet live-browser-btn" data-browser-copy-url title="Copy current URL">Copy URL</button>` : ''}
-        <button type="button" class="button button-quiet live-browser-btn" data-browser-refresh title="Refresh live screenshot">↻</button>
-        <button type="button" class="button button-quiet live-browser-btn" data-preview-fullscreen aria-pressed="${artifactDockState.fullscreen ? 'true' : 'false'}" title="Toggle fullscreen (Esc exits)">${artifactDockState.fullscreen ? '✕ Exit full' : '⛶ Fullscreen'}</button>
-        <button type="button" class="icon-button" data-preview-close aria-label="Close agent browser">×</button>
+      <div class="artifact-header-right">
+        ${view.url ? `<button type="button" class="button button-quiet artifact-quiet-btn" data-browser-copy-url title="Copy current URL">Copy URL</button>` : ''}
+        <button type="button" class="icon-button artifact-icon-btn" data-browser-refresh title="Refresh live screenshot" aria-label="Refresh live screenshot">↻</button>
+        <span class="artifact-header-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-button artifact-icon-btn" data-preview-fullscreen aria-pressed="${artifactDockState.fullscreen ? 'true' : 'false'}" aria-label="Toggle fullscreen" title="Toggle fullscreen (Esc exits)">${artifactDockState.fullscreen ? '⤢' : '⛶'}</button>
+        <button type="button" class="icon-button artifact-close-btn" data-preview-close aria-label="Close agent browser" title="Close browser">×</button>
       </div>
     </header>
     <div class="agent-browser-stage">
@@ -849,7 +878,8 @@ function openAgentBrowserDock(view) {
     const fsBtn = dock.querySelector('[data-preview-fullscreen]');
     if (fsBtn) {
       fsBtn.setAttribute('aria-pressed', String(artifactDockState.fullscreen));
-      fsBtn.textContent = artifactDockState.fullscreen ? '✕ Exit full' : '⛶ Fullscreen';
+      fsBtn.textContent = artifactDockState.fullscreen ? '⤢' : '⛶';
+      fsBtn.title = artifactDockState.fullscreen ? 'Exit fullscreen (Esc)' : 'Toggle fullscreen (Esc exits)';
     }
   };
   const onKey = event => {
@@ -1683,16 +1713,17 @@ function openLiveDraftDock(draft) {
   document.body.classList.add('artifact-open');
 
   dock.innerHTML = `
-    <header class="artifact-toolbar">
+    <header class="artifact-toolbar artifact-header">
       <div class="artifact-title-group" title="${escapeHTML(label)}">
         <span class="live-browser-dot" aria-hidden="true"></span>
         <code class="artifact-draft-title">${escapeHTML(label)}</code>
-        <span class="meta-chip neutral artifact-draft-meta">${escapeHTML(formatDraftSizeMeta(d))}</span>
+        <span class="artifact-kind-chip artifact-draft-meta">${escapeHTML(formatDraftSizeMeta(d))}</span>
       </div>
-      <div class="artifact-toolbar-actions">
-        <button type="button" class="button button-quiet artifact-draft-follow hidden" data-draft-follow="1" title="Scroll back to live tail">↓ Live</button>
-        <button type="button" class="button button-quiet" data-draft-copy="1" title="Copy current draft">Copy</button>
-        <button type="button" class="button button-quiet" data-draft-close="1" aria-label="Close live file view" title="Close">✕</button>
+      <div class="artifact-header-right">
+        <button type="button" class="button button-quiet artifact-quiet-btn artifact-draft-follow hidden" data-draft-follow="1" title="Scroll back to live tail">↓ Live</button>
+        <button type="button" class="button button-quiet artifact-quiet-btn" data-draft-copy="1" title="Copy current draft">Copy</button>
+        <span class="artifact-header-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-button artifact-close-btn" data-draft-close="1" aria-label="Close live file view" title="Close">×</button>
       </div>
     </header>
     <div class="artifact-code-view is-live-draft">
