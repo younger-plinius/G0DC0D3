@@ -1640,6 +1640,7 @@ button:focus-visible, a:focus-visible { outline-offset: 2px; }
 .composer-options .composer-option#composer-model,
 .composer-options .composer-option#composer-project,
 .composer-options .composer-option#composer-effort,
+.composer-options .composer-option#composer-context-mode:not(.is-clean-slate),
 .composer-options .composer-option#composer-race {
   border-color: transparent;
   background: transparent;
@@ -1647,11 +1648,18 @@ button:focus-visible, a:focus-visible { outline-offset: 2px; }
 }
 .composer-toolbar .composer-attach-btn:hover,
 .composer-options .composer-option#composer-model:hover,
+.composer-options .composer-option#composer-model[aria-expanded="true"],
 .composer-options .composer-option#composer-project:hover,
+.composer-options .composer-option#composer-project[aria-expanded="true"],
 .composer-options .composer-option#composer-effort:hover,
-.composer-options .composer-option#composer-race:hover {
-  background: var(--panel-raised);
-  border-color: var(--line-subtle);
+.composer-options .composer-option#composer-effort[aria-expanded="true"],
+.composer-options .composer-option#composer-context-mode:hover,
+.composer-options .composer-option#composer-context-mode[aria-expanded="true"],
+.composer-options .composer-option#composer-race:hover,
+.composer-options .composer-option#composer-race[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--panel-raised) 78%, var(--panel-soft));
+  border-color: color-mix(in srgb, var(--line) 82%, transparent);
+  color: var(--text);
 }
 .composer-shortcut {
   opacity: .42;
