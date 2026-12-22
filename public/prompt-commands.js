@@ -255,8 +255,8 @@ const QUICK_CMD_TAB_KEY = 'g0dc0d3.commandsPopoverTab';
 let quickCmdTab = (() => {
   try {
     const saved = localStorage.getItem(QUICK_CMD_TAB_KEY);
-    return saved === 'bang' || saved === 'slash' ? saved : 'slash';
-  } catch { return 'slash'; }
+    return saved === 'bang' || saved === 'slash' ? saved : 'bang';
+  } catch { return 'bang'; }
 })();
 let quickCmdCategory = 'all';
 let quickSlashCategory = 'all';

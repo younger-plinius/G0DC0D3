@@ -3704,7 +3704,7 @@ dialog.modal {
   color: var(--text-secondary);
 }
 .commands-popover-badge.is-skill {
-  border-color: color-mix(in srgb, var(--accent, var(--line)) 45%, var(--line-subtle));
+  border-color: color-mix(in srgb, var(--violet) 45%, var(--line-subtle));
   color: var(--text-secondary);
 }
 .commands-popover-empty {
