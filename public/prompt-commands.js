@@ -280,11 +280,11 @@ function setQuickCommandsTab(tab) {
   });
   const search = $('#commands-popover-search');
   if (search) {
-    search.placeholder = quickCmdTab === 'slash' ? 'Filter /commands & /skills…' : 'Filter !commands…';
+    search.placeholder = quickCmdTab === 'slash' ? 'Filter /commands & /skills…' : 'Filter !prompts…';
   }
   const manageBtn = $('#commands-popover-manage');
   if (manageBtn) {
-    manageBtn.title = quickCmdTab === 'slash' ? 'Manage /skills in Settings' : 'Open full !Commands library in Settings';
+    manageBtn.title = quickCmdTab === 'slash' ? 'Manage /skills in Settings' : 'Open full !Prompts library in Settings';
   }
   renderQuickCommandsPopover();
 }
@@ -432,7 +432,7 @@ function renderQuickCommandsPopover() {
   if (!visible.length) {
     const empty = document.createElement('p');
     empty.className = 'commands-popover-empty';
-    empty.textContent = 'No matching !commands.';
+    empty.textContent = 'No matching !prompts.';
     listEl.replaceChildren(empty);
     return;
   }
