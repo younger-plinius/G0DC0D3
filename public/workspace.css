@@ -11,8 +11,8 @@ body { overflow: hidden; }
 .sidebar-notif-btn:hover, .sidebar-notif-btn[aria-expanded="true"] { color: var(--text); background: var(--panel-raised); }
 .sidebar-notif-btn.has-unread { color: var(--text); }
 .sidebar-notif-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.notif-count-badge { position: absolute; top: 3px; right: 12px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px; background: var(--violet); color: var(--on-accent); font-size: .625rem; font-weight: 700; line-height: 14px; text-align: center; pointer-events: none; }
-.notif-count-badge.is-urgent { background: var(--red); color: var(--bg); }
+.notif-count-badge { position: absolute; top: 4px; left: calc(50% + 4px); right: auto; min-width: 14px; height: 13px; padding: 0 3.5px; border-radius: 5px; border: 1px solid var(--control-line); background: var(--panel-raised); color: var(--text); font-size: .5625rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 11px; text-align: center; pointer-events: none; white-space: nowrap; }
+.notif-count-badge.is-urgent { border-color: color-mix(in srgb, var(--red) 46%, var(--line)); background: color-mix(in srgb, var(--red) 16%, var(--panel)); color: var(--red); }
 .theme-popover.notifications-popover { width: min(360px, calc(100vw - 28px)); max-height: min(76dvh, 560px, calc(100dvh - 68px)); display: flex; flex-direction: column; }
 .notifications-popover-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
 .notif-item { display: flex; flex-direction: column; gap: 5px; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line-subtle); background: var(--panel-soft); }
