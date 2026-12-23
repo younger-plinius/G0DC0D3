@@ -1286,7 +1286,9 @@ export class Broker {
           ? await this.projectConnections.run(task, call.args, { signal, outbound })
           : await runCommand(task, call.args, { signal, onOutput, readOnly, privacy: outbound?.privacy || null });
         operation.executionResult = result;
-        if (result.detachedObserved || result.drainUncertain) throw error('EXECUTION_OUTCOME_UNKNOWN', 'Detached activity or uncertain command drainage was observed. Cleanup was attempted; owner review is required before continuing.');
+        if (result.drainUncertain || (result.detachedObserved && (result.exitCode === null || result.timedOut || result.cancelled))) {
+          throw error('EXECUTION_OUTCOME_UNKNOWN', 'Detached activity or uncertain command drainage was observed. Cleanup was attempted; owner review is required before continuing.');
+        }
         operation.status = 'effect_recorded';
         if (this.faultInjector) await this.faultInjector('after_effect', { taskId, operation });
       } else if (call.name === 'process.start') {
