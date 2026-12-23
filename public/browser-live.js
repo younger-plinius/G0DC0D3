@@ -622,6 +622,12 @@
   function pushAction(act) {
     if (!act || !act.action) return;
     const norm = v => (v == null ? '' : String(v));
+    const head = recentActions[0];
+    // browser.open emits navigate both before and after page load; update the latest chip in place
+    if (head && head.action === 'navigate' && act.action === 'navigate' && norm(head.url) && norm(head.url) === norm(act.url)) {
+      recentActions[0] = { ...head, ...act, label: act.label || head.label };
+      return;
+    }
     const sameOp = a => a.action === act.action && norm(a.label) === norm(act.label) && norm(a.url) === norm(act.url) && a.x === act.x && a.y === act.y;
     if (recentActions.some(a => sameOp(a) && (a.time === act.time || Math.abs(Number(a.time || 0) - Number(act.time || 0)) < 3000))) return;
     recentActions.unshift(act);
