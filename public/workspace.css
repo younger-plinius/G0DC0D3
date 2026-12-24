@@ -7,11 +7,12 @@ body { overflow: hidden; }
 .sidebar > * { flex-shrink: 0; min-width: 0; }
 .sidebar-brand-row { position: relative; display: flex; align-items: center; justify-content: center; min-height: 28px; margin: 1px 0 9px; }
 .sidebar-brand-row .brand { flex: 1; min-width: 0; margin: 0; justify-content: center; }
-.sidebar-notif-btn { position: relative; gap: 5px; color: var(--muted); }
+.sidebar-notif-btn { position: relative; gap: 3px; color: var(--muted); }
 .sidebar-notif-btn:hover, .sidebar-notif-btn[aria-expanded="true"] { color: var(--text); background: var(--panel-raised); }
 .sidebar-notif-btn.has-unread { color: var(--text); }
+.sidebar-notif-btn.has-unread svg { transform: translateY(1px); }
 .sidebar-notif-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.notif-count-badge { position: static; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 16px; height: 15px; padding: 0 4.5px; border-radius: 5px; border: 1px solid var(--control-line); background: var(--panel-raised); color: var(--text); font-size: .58rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; pointer-events: none; white-space: nowrap; }
+.notif-count-badge { position: static; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 14px; height: 13px; padding: 0 3.5px; border-radius: 5px; border: 1px solid var(--control-line); background: var(--panel-raised); color: var(--text); font-size: .5625rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; pointer-events: none; white-space: nowrap; transform: translateY(-5px); }
 .notif-count-badge.is-urgent { border-color: color-mix(in srgb, var(--red) 46%, var(--line)); background: color-mix(in srgb, var(--red) 16%, var(--panel)); color: var(--red); }
 .theme-popover.notifications-popover { width: min(360px, calc(100vw - 28px)); max-height: min(76dvh, 560px, calc(100dvh - 68px)); display: flex; flex-direction: column; }
 .notifications-popover-body { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
