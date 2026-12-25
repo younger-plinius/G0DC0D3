@@ -328,6 +328,7 @@ export async function uninstallCliFromPath({ binDir } = {}) {
 export function createDaemonClient({ baseUrl, token, fetchImpl = globalThis.fetch }) {
   const headers = (extra = {}) => ({
     Authorization: `Bearer ${token}`,
+    'x-g0d-request': '1',
     'Content-Type': 'application/json',
     ...extra,
   });
@@ -350,6 +351,7 @@ export function createDaemonClient({ baseUrl, token, fetchImpl = globalThis.fetc
     listTasks: async () => (await request('/api/state'))?.tasks || [],
     createTask: (body) => request('/api/tasks', { method: 'POST', body: JSON.stringify(body) }),
     sendMessage: (taskId, body) => request(`/api/tasks/${encodeURIComponent(taskId)}/messages`, { method: 'POST', body: JSON.stringify(body) }),
+    resumeTask: (taskId, body = {}) => request(`/api/tasks/${encodeURIComponent(taskId)}/resume`, { method: 'POST', body: JSON.stringify(body) }),
     getTask: (taskId) => request(`/api/tasks/${encodeURIComponent(taskId)}`),
     getEvents: (taskId) => request(`/api/tasks/${encodeURIComponent(taskId)}/events`),
     resolveApproval: (taskId, body) => request(`/api/tasks/${encodeURIComponent(taskId)}/approval`, { method: 'POST', body: JSON.stringify(body) }),
