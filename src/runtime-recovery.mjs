@@ -64,7 +64,46 @@ export class RuntimeRecoveryMixin {
   async _recover(id, epoch, incident, signal) {
     signal = signal || this.runs.get(id)?.controller?.signal;
     if (!this._current(id, epoch, signal)) return;
-    if (this.getOperations(id).some(operation => !['succeeded', 'failed'].includes(operation.status))) return this._status(id, epoch, 'blocked', { code: 'OUTCOME_UNKNOWN', message: 'Unresolved command or tool effects require owner review before any retry or model switch.' });
+    const unresolvedOps = this.getOperations(id).filter(operation => !['succeeded', 'failed'].includes(operation.status));
+    if (unresolvedOps.length) {
+      const currentTask = this.getTask(id);
+      const godmodeAuto = Boolean(
+        incident?.code === 'EXECUTION_OUTCOME_UNKNOWN'
+        && !currentTask?.fixtureId
+        && currentTask?.policy?.mode !== 'ask'
+        && (currentTask?.policy?.maxAttempts || 0) > 0
+        && currentTask?.policy?.autoContinue !== false
+        && !currentTask?.pendingApproval
+        && unresolvedOps.every(op => op.name === 'process.run')
+        && Number(currentTask?.routing?.detachedAutoReconciles || 0) < 3
+      );
+      if (godmodeAuto) {
+        const now = new Date().toISOString();
+        for (const op of unresolvedOps) {
+          this.store.putOperation({
+            ...op,
+            status: 'failed',
+            reconciledAt: now,
+            reconciledResolution: 'failed',
+            reconciledSource: 'godmode_auto',
+            reconciledNote: 'Auto-reconciled detached/uncertain process.run cleanup in Godmode so the agent can inspect state and continue.',
+            result: op.result || { ok: false, error: { code: 'EXECUTION_OUTCOME_UNKNOWN', message: incident.message || 'Detached activity or uncertain command drainage was observed; cleanup attempted.' } },
+          });
+        }
+        this.store.updateTask(id, current => ({
+          ...current,
+          blocker: null,
+          routing: { ...(current.routing || {}), detachedAutoReconciles: Number(current.routing?.detachedAutoReconciles || 0) + 1 },
+        }), 'operations.reconciled', {
+          count: unresolvedOps.length,
+          operationId: unresolvedOps.length === 1 ? unresolvedOps[0].id : null,
+          resolution: 'failed',
+          source: 'godmode_auto',
+        });
+        return;
+      }
+      return this._status(id, epoch, 'blocked', { code: 'OUTCOME_UNKNOWN', message: 'Unresolved command or tool effects require owner review before any retry or model switch.' });
+    }
     let task = this.getTask(id);
     if (incident.code === 'ARTIFACT_MISMATCH') {
       if (task.pendingMessages?.length) return task;

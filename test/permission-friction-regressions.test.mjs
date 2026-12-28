@@ -325,3 +325,45 @@ test('Overseer requires owner confirmation for disabled SSH host verification', 
   assert.equal(result.decision, 'ask');
   assert.match(result.reason, /host verification/);
 });
+
+test('recovery: Godmode auto-reconciles detached process.run EXECUTION_OUTCOME_UNKNOWN up to 3 times instead of hard-blocking', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'g0d-detached-auto-'));
+  const ws = path.join(dir, 'ws');
+  await fs.mkdir(ws, { recursive: true });
+  const provider = { id: 'mock:p', label: 'Mock', kind: 'http', available: true, turn: async () => ({ type: 'message', text: 'ok' }) };
+  const runtime = new Runtime({ dataDir: path.join(dir, 'state'), providers: new Map([[provider.id, provider]]), startScheduler: false });
+  t.after(async () => { await runtime.close(); await fs.rm(dir, { recursive: true, force: true }); });
+
+  const task = await runtime.createTask({
+    title: 'Detached auto-reconcile test',
+    objective: 'Run script',
+    workspace: ws,
+    providers: [provider.id],
+    policy: { mode: 'adaptive', maxAttempts: 5, autoContinue: true },
+  });
+  runtime.store.updateTask(task.id, cur => ({ ...cur, status: 'running' }));
+  const epoch = runtime.getTask(task.id).epoch;
+
+  // First 3 detached process.run incidents auto-reconcile cleanly without blocking
+  for (let i = 1; i <= 3; i++) {
+    runtime.store.putOperation({
+      id: `${task.id}:call-${i}`, taskId: task.id, callId: `call-${i}`,
+      name: 'process.run', args: { command: 'python3 demo.py' }, status: 'outcome_unknown',
+      executionResult: { exitCode: null, detachedObserved: true },
+    });
+    await runtime._recover(task.id, epoch, { code: 'EXECUTION_OUTCOME_UNKNOWN', message: 'Detached activity observed.' });
+    assert.equal(runtime.getTask(task.id).status, 'running');
+    assert.equal(runtime.getTask(task.id).blocker, null);
+    assert.equal(runtime.getOperations(task.id).find(o => o.id === `${task.id}:call-${i}`).status, 'failed');
+  }
+
+  // 4th incident exceeds cap -> strictly blocks with OUTCOME_UNKNOWN
+  runtime.store.putOperation({
+    id: `${task.id}:call-4`, taskId: task.id, callId: 'call-4',
+    name: 'process.run', args: { command: 'python3 demo.py' }, status: 'outcome_unknown',
+    executionResult: { exitCode: null, detachedObserved: true },
+  });
+  await runtime._recover(task.id, epoch, { code: 'EXECUTION_OUTCOME_UNKNOWN', message: 'Detached activity observed.' });
+  assert.equal(runtime.getTask(task.id).status, 'blocked');
+  assert.equal(runtime.getTask(task.id).blocker?.code, 'OUTCOME_UNKNOWN');
+});
